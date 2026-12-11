@@ -2,6 +2,8 @@ CAHIER DES CHARGES – Extension navigateur M+ Matériaux
 
 Filtrage des produits selon leur disponibilité dans l'agence de Saillagouse (66)
 
+Version : 2 – Mise à jour du périmètre technique et des sources open source
+
 1. Objectif du projet
 
 Développer une extension de navigateur permettant de filtrer les produits du catalogue en ligne M+ Matériaux selon leur disponibilité réelle dans une agence précise : Saillagouse (66).
@@ -13,6 +15,10 @@ L'extension doit s'intégrer directement dans les pages de résultats de recherc
 L'objectif est de faciliter la recherche de matériaux disponibles localement, sans avoir à ouvrir manuellement chaque fiche produit.
 
 Il ne s'agit pas de modifier le site M+, mais de lui ajouter une fonctionnalité complémentaire côté navigateur.
+
+Orientation retenue : extension spécialisée M+ uniquement.
+
+Ne pas développer une extension universelle destinée à fonctionner sur plusieurs enseignes.
 
 2. Environnement technique
 
@@ -33,6 +39,8 @@ Ne jamais demander ni enregistrer les identifiants de connexion.
 Respecter les mécanismes de sécurité et les protections du site.
 Ne pas modifier le panier, les commandes ou les données du compte utilisateur.
 Ne pas nécessiter de serveur externe pour son fonctionnement normal.
+L'extension doit être exclusivement activée sur le domaine mplus-materiaux.fr.
+
 3. Périmètre fonctionnel
 
 L'extension doit fonctionner sur :
@@ -46,7 +54,9 @@ Exemple de page de référence :
 
 https://www.mplus-materiaux.fr/catalogsearch/result/?q=panneau%20ctp&categories_without_path=Panneau%20contreplaqué
 
-Agence de référence : M+ Matériaux – Saillagouse (66)
+Agence de référence :
+
+M+ Matériaux – Saillagouse (66)
 
 4. Identification de la disponibilité
 
@@ -75,7 +85,7 @@ Dans ce cas, l'extension doit automatiquement analyser la fiche produit correspo
 
 Elle doit :
 
-Ouvrir ou consulter la fiche produit sans intervention de l'utilisateur.
+Consulter la fiche produit sans intervention de l'utilisateur.
 Identifier toutes les déclinaisons disponibles.
 Vérifier la disponibilité de chaque déclinaison dans l'agence de Saillagouse.
 Déterminer si au moins une déclinaison est réellement disponible.
@@ -112,7 +122,7 @@ Agence sélectionnée : Saillagouse (66).
 
 L'agence peut être affichée comme une information fixe dans cette première version.
 
-Deux modes de consultation :
+Deux modes de consultation
 
 Mode 1 : TOUT AFFICHER
 
@@ -260,7 +270,7 @@ Référence : M007459.
 
 Ce produit constitue un cas de test pour vérifier la logique de disponibilité et l'analyse des déclinaisons.
 
-Il faudra également tester :
+Tester également :
 
 Un produit simple indiqué « En stock ».
 Un produit avec plusieurs déclinaisons dont au moins une est disponible.
@@ -270,25 +280,63 @@ Un produit dont la fiche ne répond pas.
 Une page de résultats contenant plusieurs dizaines de produits.
 Les résultats des tests doivent être comparés aux informations réellement visibles sur le site M+ avec une session connectée.
 
-16. Critères de validation
+16. Réutilisation de projets open source
 
-L'extension sera considérée comme fonctionnelle si :
+Avant de développer toutes les fonctionnalités, étudier les projets existants susceptibles de fournir des composants réutilisables.
 
-Elle détecte correctement les produits dans les résultats M+.
-Elle identifie correctement la disponibilité propre à Saillagouse.
-Elle sait analyser les produits « Stock selon déclinaison ».
-Elle conserve les produits possédant au moins une déclinaison disponible.
-Elle identifie correctement les produits sans aucune déclinaison disponible.
-Elle ne classe jamais une information incertaine comme disponible.
-Le mode « Tout afficher » conserve tous les produits dans leur ordre initial.
-Le mode « Stock uniquement » ne conserve que les produits confirmés disponibles.
-Le cache de 5 minutes fonctionne.
-L'actualisation manuelle fonctionne.
-Le catalogue reste utilisable pendant les vérifications.
-L'extension fonctionne sur Chrome et Edge.
+L'objectif est de réduire le temps de développement tout en conservant une extension spécialisée pour M+.
+
+Projet 1 : Product Spider
+
+Dépôt à étudier : https://github.com/
+
+Référence évoquée : extension d'extraction de produits permettant notamment de récupérer des références, prix, variantes et disponibilités.
+
+Éléments à examiner :
+
+Détection des fiches produits.
+Extraction des informations produits.
+Gestion des variantes.
+Sélecteurs HTML personnalisables.
+Architecture d'extension navigateur.
+Projet 2 : Hans2103 – Configurable Product Stock Filter
+
+Projet à étudier : https://github.com/Hans2103
+
+Éléments à examiner :
+
+Logique de disponibilité des produits parents.
+Analyse des déclinaisons.
+Détection des produits dont toutes les variantes sont indisponibles.
+Algorithme de classification des produits.
+Projet 3 : Buhmann Stock Status Filter
+
+Projet à étudier : https://github.com/
+
+Éléments à examiner :
+
+Filtrage des produits selon leur disponibilité.
+Gestion des produits configurables.
+Logique de filtrage des résultats.
+Règles de réutilisation
+
+Pour chaque projet étudié :
+
+Vérifier l'existence et l'accessibilité du dépôt exact.
+Lire le code source et la documentation.
+Vérifier la licence open source.
+Évaluer la compatibilité avec Manifest V3.
+Identifier les composants réellement réutilisables.
+Documenter les adaptations nécessaires.
+Ne pas intégrer aveuglément un projet existant.
+
+Ne pas réutiliser de code sans vérifier ses conditions de licence.
+
+La priorité est de récupérer les bonnes idées et les algorithmes pertinents, pas de dépendre d'une extension tierce.
+
+Si aucun composant n'est directement réutilisable, développer une solution propre et légère.
+
 17. Méthodologie de développement demandée
-
-Avant de commencer le développement :
 
 Étape 1 – Audit technique du site M+
 
@@ -305,7 +353,13 @@ La manière dont la disponibilité par agence est présentée.
 Les éventuelles requêtes réseau utilisées par le site.
 Ne pas supposer que le statut « En stock » est identique au stock de l'agence.
 
-Étape 2 – Validation de faisabilité
+Étape 2 – Étude des projets open source
+
+Examiner les projets identifiés dans la section 16.
+
+Présenter les composants et algorithmes réutilisables, les licences et les éventuelles incompatibilités.
+
+Étape 3 – Validation de faisabilité
 
 Avant toute programmation, présenter les conclusions de l'audit.
 
@@ -313,17 +367,19 @@ Confirmer que la disponibilité par agence peut être déterminée de manière f
 
 Identifier les éventuelles limites techniques ou fonctionnelles.
 
+Proposer une architecture technique adaptée à M+.
+
 Si une information essentielle est inaccessible, le signaler et proposer une solution avant de poursuivre.
 
-Étape 3 – Développement
+Étape 4 – Développement
 
 Développer l'extension uniquement après validation de la méthode de récupération des stocks.
 
-Étape 4 – Tests
+Étape 5 – Tests
 
 Tester les différents cas de disponibilité et les deux modes d'affichage.
 
-Étape 5 – Livraison
+Étape 6 – Livraison
 
 Fournir :
 
@@ -333,16 +389,23 @@ Une procédure d'installation.
 Une procédure de mise à jour.
 Une documentation succincte.
 Un compte rendu des tests effectués.
-18. Consigne générale au développeur
+18. Critères de validation
 
-La priorité absolue du projet est la FIABILITÉ DE LA DISPONIBILITÉ PAR AGENCE.
+L'extension sera considérée comme fonctionnelle si :
 
-Il vaut mieux afficher un produit comme « Non vérifié » plutôt que de fournir une fausse information de disponibilité.
+Elle détecte correctement les produits dans les résultats M+.
+Elle identifie correctement la disponibilité propre à Saillagouse.
+Elle sait analyser les produits « Stock selon déclinaison ».
+Elle conserve les produits possédant au moins une déclinaison disponible.
+Elle identifie correctement les produits sans aucune déclinaison disponible.
+Elle ne classe jamais une information incertaine comme disponible.
+Le mode « Tout afficher » conserve tous les produits dans leur ordre initial.
+Le mode « Stock uniquement » ne conserve que les produits confirmés disponibles.
+Le cache de 5 minutes fonctionne.
+L'actualisation manuelle fonctionne.
+Le catalogue reste utilisable pendant les vérifications.
+L'extension fonctionne sur Chrome et Edge.
+Les éventuels composants open source sont utilisés conformément à leurs licences.
+19. Consigne générale au développeur
 
-Ne pas développer un simple filtre basé sur le texte « En stock » présent dans les résultats de recherche.
-
-L'extension doit réellement déterminer si le produit ou au moins une de ses déclinaisons est disponible dans l'agence M+ de Saillagouse (66).
-
-Ne pas commencer par coder une solution supposée fonctionner : auditer d'abord le fonctionnement réel du site, valider la faisabilité, puis développer.
-
-Fin du cahier des charges.
+La priorité absolue du projet est la FIABILITÉ DE LA DISPON
